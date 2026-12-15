@@ -1,0 +1,40 @@
+# Intended shape. Image tags are pinned by digest once releases exist.
+name: inferdopt
+
+services:
+  runtime:
+    image: ghcr.io/inferdopt/runtime:latest
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://inferdopt:${POSTGRES_PASSWORD}@postgres:5432/inferdopt
+      SPEC_FILE: /export/export.yaml
+    volumes:
+      - ./export:/export:ro
+      - files:/data
+    ports:
+      - "443:8443"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: inferdopt
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: inferdopt
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U inferdopt"]
+      interval: 2s
+      retries: 30
+
+  searxng:
+    image: searxng/searxng:latest
+    profiles:
+      - search
+
+volumes:
+  pgdata:
+  files:
