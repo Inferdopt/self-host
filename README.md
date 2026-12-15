@@ -2,9 +2,9 @@
 
 This repository runs inferdopt apps on your own machine, VM or cluster: a Windows server with Docker, a VMware VM or Kubernetes.
 
-It holds no code, only references to released images and the configuration around them. The code is in [runtime](https://github.com/inferdopt/runtime).
+It holds no code, only references to released images and the configuration around them. The code is in [runtime](https://github.com/Inferdopt/runtime).
 
-> **Status:** not runnable yet. Images are published once the runtime's standalone mode lands (see the [roadmap](https://github.com/inferdopt/runtime/blob/main/ROADMAP.md)). Until then, `compose.yaml` shows the intended shape.
+> **Status:** not runnable yet. Images are published with step 7 of the [roadmap](https://github.com/Inferdopt/runtime/blob/main/ROADMAP.md). Until then, `compose.yaml` shows the intended shape.
 
 ## Run
 
