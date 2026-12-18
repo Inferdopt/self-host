@@ -1,24 +1,43 @@
-# Intended shape. Image tags are pinned by digest once releases exist.
 name: inferdopt
 
 services:
   runtime:
     image: ghcr.io/inferdopt/runtime:latest
+    restart: unless-stopped
+    # sign-in and the optional AI access: see .env.example
     env_file: .env
     environment:
-      DATABASE_URL: postgresql://inferdopt:${POSTGRES_PASSWORD}@postgres:5432/inferdopt
-      SPEC_FILE: /export/export.yaml
+      RUNTIME_ADMIN_DSN: postgresql://inferdopt:${POSTGRES_PASSWORD}@postgres:5432/inferdopt
+      # the organization this installation runs: its spec, its apps' code and the example's records
+      RUNTIME_SPEC: /export/spec.yaml
+      RUNTIME_PACKAGE: /export/package
+      RUNTIME_EXAMPLE_ROWS: /export/rows.yaml
+      RUNTIME_FILES: /data/files
+      # inside the container; the machine's side is under `ports`
+      RUNTIME_HOST: 0.0.0.0
+      RUNTIME_PORT: "8443"
     volumes:
       - ./export:/export:ro
       - files:/data
     ports:
-      - "443:8443"
+      # this machine only: there is no sign-in yet (README, "Without sign-in")
+      - "127.0.0.1:8080:8443"
     depends_on:
       postgres:
         condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen("http://127.0.0.1:8443/healthz")
+      interval: 2s
+      timeout: 5s
+      retries: 90
 
   postgres:
     image: postgres:18-alpine
+    restart: unless-stopped
     environment:
       POSTGRES_USER: inferdopt
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -26,14 +45,11 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U inferdopt"]
+      test:
+        - CMD-SHELL
+        - pg_isready -U inferdopt
       interval: 2s
       retries: 30
-
-  searxng:
-    image: searxng/searxng:latest
-    profiles:
-      - search
 
 volumes:
   pgdata:
