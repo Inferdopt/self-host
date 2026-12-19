@@ -11,8 +11,6 @@ spec:
   language: de
   timeZone: Europe/Berlin
   publicUrl: http://localhost:8080/o/musterfirma
-  packageSet:
-    digest: sha256:4217ab7c8c0c79483d4c4d65e189c6b9de9d8a3002f6881b39e434f645b836a1
   apps:
     - id: 0197c3a5-1111-7000-8000-000000000001
       name: Kunden
